@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>PS Plus Extra Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Expanded:wght@700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eef1f6; --bg2:#e3e8f0; --surface:#ffffff; --surface2:#f4f6fa; --ink:#0b1220; --ink2:#3d4a61; --muted:#6b7a90;
+    --line:#d5dce8; --line2:#c2cddc;
+    --psblue:#0070d1; --psblue2:#2ea6ff; --gold:#b97e0a; --goldbg:#fdf3d7;
+    --pink:#c2187a; --pinkbg:#fde7f3; --green:#0a8a5f; --greenbg:#dcf5ea;
+    --orange:#c8500a; --orangebg:#fdeadd; --violet:#6d28c9; --violetbg:#efe6fd;
+    --red:#c22626; --redbg:#fde8e8;
+    --shadow:0 10px 30px rgba(11,25,55,.10); --shadow-sm:0 3px 12px rgba(11,25,55,.08);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#05080f; --bg2:#090e1a; --surface:#0d1424; --surface2:#111a2e; --ink:#f2f6fc; --ink2:#c3cede; --muted:#8b9bb3;
+      --line:#1d2a44; --line2:#2a3a5c;
+      --psblue:#2ea6ff; --psblue2:#5dbcff; --gold:#f2b63d; --goldbg:#2b2110;
+      --pink:#f06bb4; --pinkbg:#2e1223; --green:#3ecf97; --greenbg:#0d2a20;
+      --orange:#ff8b4d; --orangebg:#2e1a0d; --violet:#b18cff; --violetbg:#21133d;
+      --red:#ff6b6b; --redbg:#331414;
+      --shadow:0 12px 34px rgba(0,0,0,.45); --shadow-sm:0 3px 12px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  a{color:var(--psblue)}
+  :focus-visible{outline:3px solid var(--psblue2);outline-offset:2px;border-radius:6px}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .ps-mark{display:flex;gap:5px;align-items:center;flex:none}
+  .ps-mark span{font-size:19px;line-height:1;font-weight:900}
+  .sh-tri{color:#17b978}.sh-cir{color:#e5484d}.sh-x{color:#2ea6ff}.sh-sq{color:#e35fb0}
+  .brand h1{font-size:19px;margin:0;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
+  .brand h1 em{font-style:normal;color:var(--psblue)}
+  .tier-pill{flex:none;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--bg);padding:5px 10px;border-radius:999px}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .snap{font-size:12.5px;color:var(--muted);font-weight:600}
+  .search-wrap{position:relative}
+  .search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);pointer-events:none}
+  #search{width:230px;max-width:56vw;padding:8px 12px 8px 34px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+  #search::placeholder{color:var(--muted)}
+
+  /* ---------- page nav ---------- */
+  .pagenav{max-width:1240px;margin:0 auto;padding:14px 20px 0;display:flex;gap:8px;flex-wrap:wrap}
+  .pagenav button{flex:1 1 auto;min-width:150px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);color:var(--ink2);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;text-align:left;transition:border-color .15s, background .15s, transform .15s}
+  .pagenav button:hover{border-color:var(--line2);transform:translateY(-1px)}
+  .pagenav button .ic{font-size:17px;line-height:1;flex:none}
+  .pagenav button small{display:block;font-weight:600;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .pagenav button .cnt{margin-left:auto;flex:none;font-size:12px;font-weight:800;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--ink2)}
+  .pagenav button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .pagenav button[aria-selected="true"] small{color:color-mix(in srgb, var(--bg) 65%, transparent)}
+  .pagenav button[aria-selected="true"] .cnt{background:transparent;border-color:color-mix(in srgb, var(--bg) 35%, transparent);color:var(--bg)}
+
+  main{max-width:1240px;margin:0 auto;padding:22px 20px 30px}
+  .page{display:none}
+  .page.active{display:block;animation:fadein .25s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.page.active{animation:none} html{scroll-behavior:auto}}
+
+  /* ---------- hero strip ---------- */
+  .hero{border-radius:20px;padding:26px 28px;color:#fff;background:linear-gradient(120deg,#04122e 0%,#063a7d 55%,#0070d1 100%);position:relative;overflow:hidden;margin-bottom:20px}
+  .hero::after{content:"△ ○ ✕ □";position:absolute;right:18px;top:8px;font-size:64px;font-weight:900;letter-spacing:14px;color:rgba(255,255,255,.09);pointer-events:none}
+  .hero h2{margin:0 0 6px;font-size:clamp(24px,4.4vw,38px);font-weight:900;letter-spacing:-.02em;line-height:1.12;max-width:640px}
+  .hero p{margin:0;max-width:620px;color:#cfe5fb;font-size:15px}
+  .hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+  .hstat{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 16px;min-width:118px}
+  .hstat b{display:block;font-size:23px;font-weight:900;line-height:1.1}
+  .hstat span{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#b9d9f8}
+
+  /* ---------- section heads & filters ---------- */
+  .sec-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:26px 0 6px}
+  .sec-head:first-child{margin-top:4px}
+  .sec-head h3{margin:0;font-size:22px;font-weight:900;letter-spacing:-.01em}
+  .sec-head p{margin:2px 0 0;color:var(--muted);font-size:13.5px;width:100%}
+  .filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 16px;align-items:center}
+  .filters .flabel{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+  .chip{padding:7px 14px;min-height:2.25rem;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .chip:hover{border-color:var(--psblue)}
+  .chip[aria-pressed="true"]{background:var(--psblue);border-color:var(--psblue);color:#fff}
+  .result-note{font-size:13px;color:var(--muted);margin:0 0 12px}
+
+  /* ---------- game cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+  .card-top{height:86px;padding:13px 15px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+  .card-top::after{content:attr(data-glyph);position:absolute;right:8px;bottom:-16px;font-size:64px;font-weight:900;color:rgba(255,255,255,.16);line-height:1}
+  .card-top .mono{font-size:26px;font-weight:900;color:#fff;letter-spacing:.01em;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+  .card-top .ct-genre{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.88)}
+  .card-body{padding:13px 15px 15px;display:flex;flex-direction:column;gap:7px;flex:1}
+  .card-body h4{margin:0;font-size:16.5px;font-weight:800;line-height:1.28;letter-spacing:-.01em}
+  .card-body .desc{margin:0;font-size:13.5px;color:var(--ink2)}
+  .meta{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;letter-spacing:.03em}
+  .b-ps5{background:var(--ink);color:var(--bg)}
+  .b-ps4{background:var(--surface2);color:var(--ink2);border:1px solid var(--line2)}
+  .b-genre{background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
+  .b-new{background:var(--greenbg);color:var(--green)}
+  .b-gold{background:var(--goldbg);color:var(--gold)}
+  .b-pink{background:var(--pinkbg);color:var(--pink)}
+  .b-violet{background:var(--violetbg);color:var(--violet)}
+  .b-orange{background:var(--orangebg);color:var(--orange)}
+  .b-red{background:var(--redbg);color:var(--red)}
+  .g-action{background:linear-gradient(120deg,#8f1d1d,#d43a2a)}
+  .g-adventure{background:linear-gradient(120deg,#0b5cad,#2ea6ff)}
+  .g-rpg{background:linear-gradient(120deg,#5b21a8,#8b5cf6)}
+  .g-horror{background:linear-gradient(120deg,#141824,#3d475e)}
+  .g-shooter{background:linear-gradient(120deg,#8a4b08,#e07f13)}
+  .g-unique{background:linear-gradient(120deg,#0a6e5c,#17b978)}
+  .g-family{background:linear-gradient(120deg,#b02a7e,#e35fb0)}
+  .g-sport{background:linear-gradient(120deg,#14632a,#35a852)}
+  .g-race{background:linear-gradient(120deg,#274156,#5b84a8)}
+  .g-strat{background:linear-gradient(120deg,#6d5a10,#bfa32a)}
+  .g-misc{background:linear-gradient(120deg,#3c4b63,#7186a3)}
+
+  /* featured card */
+  .feat{grid-column:span 2}
+  @media (max-width:560px){.feat{grid-column:span 1}}
+  .feat .card-top{height:104px}
+  .feat .card-top .mono{font-size:34px}
+  .feat .card-body h4{font-size:20px}
+
+  /* ---------- notices ---------- */
+  .notice{border-radius:var(--radius);padding:16px 18px;display:flex;gap:13px;align-items:flex-start;margin:16px 0}
+  .notice .nic{font-size:20px;line-height:1.3;flex:none}
+  .notice h4{margin:0 0 3px;font-size:15.5px;font-weight:800}
+  .notice p{margin:0;font-size:13.5px;color:var(--ink2)}
+  .notice.red{background:var(--redbg);border:1px solid color-mix(in srgb, var(--red) 35%, transparent)}
+  .notice.gold{background:var(--goldbg);border:1px solid color-mix(in srgb, var(--gold) 35%, transparent)}
+  .notice.blue{background:color-mix(in srgb, var(--psblue) 10%, var(--surface));border:1px solid color-mix(in srgb, var(--psblue) 35%, transparent)}
+
+  /* ---------- trending ---------- */
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:820px){.cols2{grid-template-columns:1fr}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:18px 20px}
+  .panel h4{margin:0 0 4px;font-size:16.5px;font-weight:900}
+  .panel .sub{margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+  ol.rank{list-style:none;margin:0;padding:0;counter-reset:rk}
+  ol.rank li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line)}
+  ol.rank li:last-child{border-bottom:none}
+  ol.rank .rk{flex:none;width:26px;height:26px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;align-self:center}
+  ol.rank li:nth-child(-n+3) .rk{background:var(--goldbg);color:var(--gold);border-color:color-mix(in srgb, var(--gold) 40%, transparent)}
+  ol.rank .rt{font-weight:700;font-size:14.5px}
+  ol.rank .rp{margin-left:auto;flex:none;font-size:12px;color:var(--muted);font-weight:700;text-align:right}
+  .bar-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr 62px;gap:10px;align-items:center;padding:6px 0}
+  .bar-row .bt{font-size:13.5px;font-weight:700;line-height:1.25}
+  .bar-track{height:12px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--psblue),var(--psblue2))}
+  .bar-row .bv{font-size:13px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+  @media (max-width:520px){.bar-row{grid-template-columns:1fr 62px}.bar-track{grid-column:1/-1;order:3}}
+  .tagcloud{display:flex;flex-wrap:wrap;gap:7px}
+  .tagcloud span{font-size:13px;font-weight:700;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  .hot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+
+  /* ---------- timeline (new) ---------- */
+  .month-block{margin-bottom:8px}
+  .month-head{display:flex;align-items:center;gap:12px;margin:24px 0 12px}
+  .month-head .m-dot{width:13px;height:13px;border-radius:50%;background:var(--green);flex:none;box-shadow:0 0 0 5px var(--greenbg)}
+  .month-head h4{margin:0;font-size:18px;font-weight:900}
+  .month-head span{font-size:12.5px;color:var(--muted);font-weight:700}
+
+  /* ---------- monthly ---------- */
+  .monthly-hero{border-radius:20px;padding:24px 26px;background:linear-gradient(120deg,#101b3a,#274b9f 60%,#3f7de0);color:#fff;margin-bottom:18px;position:relative;overflow:hidden}
+  .monthly-hero::after{content:"✕";position:absolute;right:22px;top:-6px;font-size:96px;font-weight:900;color:rgba(255,255,255,.10)}
+  .monthly-hero h3{margin:0 0 5px;font-size:clamp(21px,3.6vw,30px);font-weight:900}
+  .monthly-hero p{margin:0;color:#d5e5fd;max-width:600px;font-size:14.5px}
+  .keep-note{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .keep-note span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:700}
+
+  /* ---------- sort, details modal, leaving ---------- */
+  .sortsel{padding:8px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+  .card{cursor:pointer}
+  .card:hover{border-color:var(--psblue)}
+  .det-link{font-size:12px;font-weight:800;color:var(--psblue);letter-spacing:.02em}
+  .leave-hero{border-radius:20px;padding:26px 28px;color:#fff;background:linear-gradient(120deg,#2b0605 0%,#7d1210 55%,#c22626 100%);position:relative;overflow:hidden;margin-bottom:20px}
+  .leave-hero::after{content:"✕";position:absolute;right:20px;top:-14px;font-size:110px;font-weight:900;color:rgba(255,255,255,.10);pointer-events:none}
+  .leave-hero h2{margin:0 0 6px;font-size:clamp(24px,4.4vw,36px);font-weight:900;letter-spacing:-.02em;line-height:1.12;max-width:640px}
+  .leave-hero p{margin:0;max-width:620px;color:#fbd9d5;font-size:15px}
+  .modal-overlay{position:fixed;inset:0;background:rgba(4,8,18,.62);z-index:100;display:flex;align-items:flex-end;justify-content:center;padding:0}
+  .modal-overlay[hidden]{display:none}
+  @media (min-width:640px){.modal-overlay{align-items:center;padding:24px}}
+  .modal{background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;box-shadow:var(--shadow);position:relative}
+  @media (min-width:640px){.modal{border-radius:20px}}
+  .modal-top{height:92px;padding:16px 20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+  .modal-top::after{content:attr(data-glyph);position:absolute;right:10px;bottom:-18px;font-size:72px;font-weight:900;color:rgba(255,255,255,.16);line-height:1}
+  .modal-top .mono{font-size:30px;font-weight:900;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+  .modal-top .ct-genre{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.88)}
+  .modal-x{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+  .modal-body{padding:18px 20px 22px}
+  .modal-body h3{margin:0 0 6px;font-size:22px;font-weight:900;letter-spacing:-.01em;padding-right:34px}
+  .modal-body .mdesc{margin:0 0 16px;color:var(--ink2);font-size:14.5px}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .stat-tile{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+  .stat-tile b{display:block;font-size:17px;font-weight:900;line-height:1.2}
+  .stat-tile span{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .modal-note{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+
+  /* ---------- footer ---------- */
+  footer{max-width:1240px;margin:0 auto;padding:6px 20px 44px;color:var(--muted);font-size:13px}
+  footer .foot-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  footer h4{margin:0 0 8px;color:var(--ink);font-size:14.5px;font-weight:800}
+  footer p{margin:0 0 8px}
+  footer ul{margin:6px 0 0;padding-left:18px}
+  footer li{margin-bottom:4px}
+  .empty{display:none;text-align:center;padding:34px 16px;color:var(--muted);font-weight:600}
+  .empty.show{display:block}
+  @media (max-width:600px){
+    .tier-pill{display:none}
+    .brand h1{font-size:17px;white-space:normal}
+    .ps-mark span{font-size:16px}
+    .top-right{margin-left:0;width:100%}
+    #search{width:100%;max-width:none}
+    .search-wrap{flex:1}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="ps-mark" aria-hidden="true"><span class="sh-tri">△</span><span class="sh-cir">○</span><span class="sh-x">✕</span><span class="sh-sq">□</span></div>
+      <h1>PS Plus <em>Extra</em> Dashboard</h1>
+      <span class="tier-pill">Extra Tier</span>
+    </div>
+    <div class="top-right">
+      <span class="snap">Catalog snapshot · 28 Nov 2026</span>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search" type="search" placeholder="Search games…" aria-label="Search games on the current page" />
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="pagenav" role="tablist" aria-label="Dashboard pages">
+  <button role="tab" id="tab-legends" aria-selected="true" data-page="legends"><span class="ic" style="color:var(--gold)">★</span><span>Legends<small>The most famous games in Extra</small></span><span class="cnt">35</span></button>
+  <button role="tab" id="tab-coop" aria-selected="false" data-page="coop"><span class="ic" style="color:var(--pink)">□</span><span>Couch Co-op<small>Two players, one console</small></span><span class="cnt">58</span></button>
+  <button role="tab" id="tab-new" aria-selected="false" data-page="new"><span class="ic" style="color:var(--green)">△</span><span>Recently Added<small>New to the catalog, Jun–Nov 2026</small></span><span class="cnt">44</span></button>
+  <button role="tab" id="tab-trending" aria-selected="false" data-page="trending"><span class="ic" style="color:var(--orange)">○</span><span>Trending<small>Top rated &amp; most played</small></span><span class="cnt">Top 10s</span></button>
+  <button role="tab" id="tab-leaving" aria-selected="false" data-page="leaving"><span class="ic" style="color:var(--red)">⏳</span><span>Leaving Soon<small>Gone from Extra on 15 Dec 2026</small></span><span class="cnt">3</span></button>
+  <button role="tab" id="tab-monthly" aria-selected="false" data-page="monthly"><span class="ic" style="color:var(--psblue)">✕</span><span>Monthly Games<small>November + December 2026</small></span><span class="cnt">6</span></button>
+</nav>
+
+<main>
+  <!-- ================= LEGENDS ================= -->
+  <section class="page active" id="page-legends" role="tabpanel" aria-labelledby="tab-legends">
+    <div class="hero">
+      <h2>The icons. The masterpieces. All included.</h2>
+      <p>The biggest, most famous games in the PS Plus Extra Game Catalog right now — the ones people subscribe for. Every title below is confirmed in the catalog as of 28 November 2026.</p>
+      <div class="hero-stats">
+        <div class="hstat"><b>449</b><span>Games on Extra</span></div>
+        <div class="hstat"><b>35</b><span>Legends listed</span></div>
+        <div class="hstat"><b>22</b><span>Game Awards nominees</span></div>
+        <div class="hstat"><b>PS5 · PS4</b><span>Both platforms</span></div>
+      </div>
+    </div>
+
+    <div class="filters" data-filter-for="legends">
+      <span class="flabel">Platform</span>
+      <button class="chip" data-pf="all" aria-pressed="true">All</button>
+      <button class="chip" data-pf="PS5" aria-pressed="false">PS5</button>
+      <button class="chip" data-pf="PS4" aria-pressed="false">PS4</button>
+      <span class="flabel" style="margin-left:10px">Sort by</span>
+      <select id="sort-legends" class="sortsel" aria-label="Sort legends">
+        <option value="featured">Featured order</option>
+        <option value="mc">Metacritic score</option>
+        <option value="tr">Most tracked players</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+    <p class="result-note">Tap any game for full details. ★ badges show the Metacritic critic score; 👥 shows players tracked on TrueTrophies — Sony doesn't publish per-game download counts, so tracked players is the closest public figure.</p>
+    <p class="result-note" id="note-legends"></p>
+    <div class="grid" id="grid-legends"></div>
+    <p class="empty" id="empty-legends">No legends match that search on this page.</p>
+
+    <div class="notice red">
+      <span class="nic">🚫</span>
+      <div>
+        <h4>Famous — but NOT in the catalog anymore</h4>
+        <p><strong>Red Dead Redemption 2</strong> and <strong>Grand Theft Auto V</strong> both left Extra on <strong>17 November 2026</strong> and are no longer playable through the subscription. <strong>Elden Ring</strong> has never been part of the PS Plus Extra catalog. If a site still lists them, it's out of date.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CO-OP ================= -->
+  <section class="page" id="page-coop" role="tabpanel" aria-labelledby="tab-coop">
+    <div class="sec-head">
+      <h3>Couch co-op — two players, one console</h3>
+      <p>One membership is enough when both players share the same console: the second player just picks up a controller. Verified against a co-op list checked across 9 countries on 22 November 2026.</p>
+    </div>
+
+    <div class="notice gold">
+      <span class="nic">⚠️</span>
+      <div>
+        <h4>About It Takes Two</h4>
+        <p><strong>It Takes Two</strong>, <strong>A Way Out</strong>, <strong>Split Fiction</strong> and <strong>Unravel Two</strong> are <strong>not</strong> in the Extra catalog — they left earlier, even though older articles still list them (confirmed 22 Nov 2026). The games below are the co-op titles actually available right now.</p>
+      </div>
+    </div>
+
+    <div class="filters" id="coop-filters">
+      <span class="flabel">Mode</span>
+      <button class="chip" data-coop="campaign" aria-pressed="true">Co-op campaigns</button>
+      <button class="chip" data-coop="versus" aria-pressed="false">Versus &amp; party</button>
+      <button class="chip" data-coop="online" aria-pressed="false">Online co-op</button>
+    </div>
+    <p class="result-note" id="note-coop"></p>
+    <div class="grid" id="grid-coop"></div>
+    <p class="empty" id="empty-coop">No co-op games match that search.</p>
+
+    <div class="notice blue" id="coop-online-note" style="display:none">
+      <span class="nic">🌐</span>
+      <div>
+        <h4>Online co-op works differently</h4>
+        <p>These are played on separate consoles, so <strong>each player needs their own PS Plus membership</strong> — unlike the same-screen games above, where one membership covers everyone on the couch.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RECENTLY ADDED ================= -->
+  <section class="page" id="page-new" role="tabpanel" aria-labelledby="tab-new">
+    <div class="sec-head">
+      <h3>Recently added to Extra</h3>
+      <p>Everything that joined the Game Catalog from June to November 2026, newest first — including this month's headliner, Death Stranding 2: On the Beach.</p>
+    </div>
+    <p class="result-note" id="note-new"></p>
+    <div id="new-timeline"></div>
+    <p class="empty" id="empty-new">No recent additions match that search.</p>
+
+    <div class="notice red">
+      <span class="nic">📤</span>
+      <div>
+        <h4>Left the catalog on 17 November 2026</h4>
+        <p>Grand Theft Auto V · Red Dead Redemption 2 · Football Manager 26 Console · The Talos Principle 2 · Cricket 24 · Monster Boy and the Cursed Kingdom · Hotshot Racing · Rock of Ages 3: Make &amp; Break · Earth Defense Force 4.1 · Rapala Fishing: Pro Series · Yet Another Zombie Defense HD · Thank Goodness You're Here! (US store). These are no longer playable via Extra.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TRENDING ================= -->
+  <section class="page" id="page-trending" role="tabpanel" aria-labelledby="tab-trending">
+    <div class="sec-head">
+      <h3>Trending in Extra</h3>
+      <p>Sony publishes no official "most played" chart, so this page combines three independent signals — treat it as a popularity guide, not an official ranking.</p>
+    </div>
+
+    <div class="sec-head"><h3 style="font-size:18px">🔥 Hot right now</h3></div>
+    <div class="hot-grid" id="grid-hot"></div>
+
+    <div class="cols2" style="margin-top:18px">
+      <div class="panel">
+        <h4>⭐ Highest rated by players</h4>
+        <p class="sub">Top 10 by PlayStation Store user star rating among Extra games · UK store, checked 23 Nov 2026</p>
+        <ol class="rank" id="rank-rated"></ol>
+      </div>
+      <div class="panel">
+        <h4>👥 Most tracked by players</h4>
+        <p class="sub">Tracked players on TrueTrophies (community popularity proxy), 2026</p>
+        <div id="chart-tracked"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h4>🏆 The most acclaimed shelf</h4>
+      <p class="sub">22 Game Awards–nominated games are in Extra right now (counted November 2026). The nominees:</p>
+      <div class="tagcloud" id="acclaimed"></div>
+    </div>
+  </section>
+
+  <!-- ================= LEAVING SOON ================= -->
+  <section class="page" id="page-leaving" role="tabpanel" aria-labelledby="tab-leaving">
+    <div class="leave-hero">
+      <h2>Leaving the catalog — finish them before they're gone</h2>
+      <p>Three games rotate out of PS Plus Extra on <strong>15 December 2026</strong>, the same day December's new additions land. After that date they're no longer playable through your subscription — you'd have to buy them to keep playing (your saves and trophies stay on your account).</p>
+      <div class="hero-stats">
+        <div class="hstat"><b id="leave-count">—</b><span>Until 15 Dec 2026</span></div>
+        <div class="hstat"><b>3</b><span>Games leaving</span></div>
+        <div class="hstat"><b>15 Dec</b><span>December rotation day</span></div>
+      </div>
+    </div>
+
+    <p class="result-note" id="note-leaving"></p>
+    <div class="grid" id="grid-leaving"></div>
+    <p class="empty" id="empty-leaving">No leaving games match that search.</p>
+
+    <div class="notice gold">
+      <span class="nic">🌍</span>
+      <div>
+        <h4>Reported for some regions only</h4>
+        <p>PlayStation LifeStyle also lists <strong>Dark Rose Valkyrie</strong> (PS4), <strong>Root Letter</strong> and <strong>Jake Hunter: Prism of Eyes</strong> as leaving on 15 December in some regions — they aren't on the US store list this dashboard is built from. The authority for your Saudi (KSA) account is the <strong>Last Chance to Play</strong> section on your console: PlayStation Plus → Game Catalog.</p>
+      </div>
+    </div>
+
+    <div class="notice blue">
+      <span class="nic">💡</span>
+      <div>
+        <h4>Don't get caught out again</h4>
+        <p>This is exactly what happened to <strong>Red Dead Redemption 2</strong> and <strong>GTA V</strong> on 17 November 2026. Before starting any long catalog game, check whether it appears in Last Chance to Play — if it's there, it's on a fixed clock.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MONTHLY ================= -->
+  <section class="page" id="page-monthly" role="tabpanel" aria-labelledby="tab-monthly">
+    <div class="monthly-hero">
+      <h3>December 2026 Monthly Games</h3>
+      <p>Announced 25 November 2026. These are the Essential monthly games — they come with every PS Plus tier, including your Extra subscription. They're separate from the Game Catalog: claim them during the window and they stay in your library while you stay subscribed.</p>
+      <div class="keep-note">
+        <span>🗓 Claimable 1 Dec 2026 – 4 Jan 2027</span>
+        <span>🔒 Stay in your library while you stay subscribed</span>
+        <span>📣 Announced 25 Nov 2026</span>
+      </div>
+    </div>
+
+    <div class="grid" id="grid-monthly-dec"></div>
+
+    <div class="sec-head">
+      <h3>November 2026 — last call</h3>
+      <p>November's monthly games are claimable until <strong>30 November 2026</strong>. After that they're gone from the monthly lineup — claim them now if you haven't.</p>
+    </div>
+    <div class="grid" id="grid-monthly"></div>
+
+    <div class="notice blue">
+      <span class="nic">📅</span>
+      <div>
+        <h4>Coming to the Game Catalog in December</h4>
+        <p>December's Extra catalog additions will be announced on <strong>9 December 2026</strong> and land on 15 December. One is already confirmed: <strong>Dynasty Warriors: Origins</strong> joins Extra in December. This page is refreshed with each new monthly lineup.</p>
+      </div>
+    </div>
+
+    <div class="notice blue">
+      <span class="nic">💡</span>
+      <div>
+        <h4>Catalog games vs. monthly games — the difference</h4>
+        <p><strong>Monthly games</strong> (this page) stay in your library for as long as your subscription is active, even after November ends — but only if you claim them in time. <strong>Catalog games</strong> (the other four pages) can be played while they're in the catalog, and disappear when they rotate out — like GTA V and Red Dead Redemption 2 did on 17 November.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-card">
+    <h4>About this catalog &amp; sources</h4>
+    <p><strong>Snapshot:</strong> 28 November 2026 · PlayStation Plus <strong>Extra</strong> tier (Game Catalog, including Ubisoft+ Classics). Premium-only content (Classics Catalog, trials, PS3 streaming) is not included. PlayStation's own US store list counted <strong>449 games</strong> on Extra as of 14 Nov 2026; an independent deduplicated count found 457 unique games, and trackers counting every PS4/PS5 listing separately report ~488–507 entries.</p>
+    <p><strong>Region note:</strong> this dashboard is built from the <strong>US store list</strong>. Catalogs vary by country, and your account is on the <strong>Saudi (KSA)</strong> store — a small number of titles may differ. Always confirm a specific game on your console under PlayStation Plus → Benefits → Game Catalog before counting on it.</p>
+    <ul>
+      <li><a href="https://gamesubcost.com/ps-plus/game-catalog/" target="_blank" rel="noopener">gamesubcost — PS Plus Game Catalog List (November 2026)</a>, reproducing PlayStation's US store list, checked 14 Nov 2026</li>
+      <li><a href="https://www.gematsu.com/2026/11/playstation-plus-game-catalog-and-classics-catalog-lineup-for-november-2026-announced" target="_blank" rel="noopener">PlayStation Blog November 2026 lineup, via Gematsu</a> (10 Nov 2026)</li>
+      <li><a href="https://www.gamingbible.com/news/every-free-game-released-playstation-plus-2026-946721-20260422" target="_blank" rel="noopener">GamingBible — Every PS Plus game released in 2026</a>, updated 12 Nov 2026</li>
+      <li><a href="https://truetrophies.com/playstation-plus-extra/games?order=GPDateAdded" target="_blank" rel="noopener">TrueTrophies — PS Plus Extra games &amp; player counts</a></li>
+      <li><a href="https://www.pushsquare.com/guides/all-ps-plus-games-available-now" target="_blank" rel="noopener">Push Square — All PS Plus Games Available Now</a>, updated 27 Nov 2026</li>
+      <li><a href="https://playwallet.bot/pages/articles/ps-plus-co-op-games" target="_blank" rel="noopener">PlayWallet — Co-op games on PS Plus by tier</a>, checked 22 Nov 2026 across 9 countries</li>
+      <li><a href="https://rankedonmerit.com/compare/xbox-game-pass-vs-playstation-plus" target="_blank" rel="noopener">rankedonmerit — Game Pass vs PS Plus catalog comparison</a>, Nov 2026</li>
+      <li><a href="https://gamerant.com/ps-plus-extra-premium-games-november-2026-full-list/" target="_blank" rel="noopener">GameRant — November 2026 Extra/Premium full list</a></li>
+      <li><a href="https://www.pushsquare.com/news/2026/11/3-ps-plus-extra-game-removals-for-december-2026-confirmed" target="_blank" rel="noopener">Push Square — 3 PS Plus Extra removals for December 2026 confirmed</a> (leaving 15 Dec 2026)</li>
+      <li><a href="https://www.notebookcheck.net/Sony-announces-several-new-games-coming-to-PlayStation-Plus.1459954.0.html" target="_blank" rel="noopener">Notebookcheck — December 2026 Monthly Games announced</a> (25 Nov 2026)</li>
+      <li><a href="https://psprices.com/region-us/collection/best-by-metacritic?ordering=desc&sort=likes" target="_blank" rel="noopener">PSprices — Top games by Metacritic</a> (critic scores shown on Legends cards, checked Nov 2026)</li>
+    </ul>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="modal-x" id="modal-close" aria-label="Close details">✕</button>
+    <div class="modal-top" id="modal-top"></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* ==================== DATA (from the Nov 2026 catalog research) ==================== */
+var GLYPH = {Action:"✕", Adventure:"△", RPG:"□", Horror:"○", Shooter:"✕", Unique:"△", Family:"□", Sports:"○", Racing:"△", Strategy:"□", Misc:"○"};
+function grad(genre){ return {"Action":"g-action","Adventure":"g-adventure","RPG":"g-rpg","Horror":"g-horror","Shooter":"g-shooter","Unique":"g-unique","Family":"g-family","Sports":"g-sport","Racing":"g-race","Strategy":"g-strat"}[genre] || "g-misc"; }
+function mono(title){ var w = title.replace(/^(The|A)\s+/i,"").split(/\s+/); return (w[0][0] + (w[1] ? w[1][0] : "")).toUpperCase(); }
+
+var LEGENDS = [
+ {t:"God of War Ragnarök", p:["PS5","PS4"], g:"Action", feat:true, d:"Kratos and Atreus face Fimbulwinter and the coming of Ragnarök — the catalog's flagship."},
+ {t:"Marvel's Spider-Man 2", p:["PS5"], g:"Action", feat:true, d:"Peter and Miles swing through a bigger New York against Kraven and Venom."},
+ {t:"The Last of Us Part I", p:["PS5"], g:"Action", d:"The PS5 remake of the story that defined a generation of PlayStation."},
+ {t:"The Last of Us Part II", p:["PS5","PS4"], g:"Adventure", d:"Ellie's brutal, divisive, award-winning sequel."},
+ {t:"Ghost of Tsushima Director's Cut", p:["PS5","PS4"], g:"RPG", d:"Jin Sakai's samurai epic, with the Iki Island expansion and Legends co-op mode."},
+ {t:"Death Stranding 2: On the Beach", p:["PS5"], g:"Action", nw:true, d:"Kojima's brand-new sequel — November 2026's headliner addition, OpenCritic 90."},
+ {t:"God of War (2018)", p:["PS4"], g:"Action", d:"The Norse reboot that reinvented Kratos. Game of the Year 2018."},
+ {t:"Marvel's Spider-Man Remastered", p:["PS5","PS4"], g:"Action", d:"Insomniac's original web-swinging blockbuster."},
+ {t:"Marvel's Spider-Man: Miles Morales", p:["PS5","PS4"], g:"Action", d:"Miles steps up as Harlem's Spider-Man."},
+ {t:"Horizon Forbidden West", p:["PS5","PS4"], g:"Action", d:"Aloy heads west to fight machine dinosaurs and a dying biosphere."},
+ {t:"Horizon Zero Dawn: Complete Edition", p:["PS5","PS4"], g:"RPG", d:"Where Aloy's story began — complete with The Frozen Wilds."},
+ {t:"Death Stranding", p:["PS5","PS4"], g:"Action", d:"Deliver cargo across a fractured America in Kojima's strangest epic."},
+ {t:"Bloodborne", p:["PS4"], g:"RPG", d:"FromSoftware's gothic nightmare — still a PS4 essential."},
+ {t:"Demon's Souls", p:["PS5"], g:"Action", d:"The PS5 launch remake of the Souls origin."},
+ {t:"Returnal", p:["PS5"], g:"Shooter", d:"A roguelike bullet-hell loop on a hostile alien planet. Also has 2-player online co-op."},
+ {t:"Ratchet & Clank: Rift Apart", p:["PS5"], g:"Action", d:"The PS5 showcase platformer — dimension-hopping with zero loading."},
+ {t:"Uncharted 4: A Thief's End", p:["PS5","PS4"], g:"Action", d:"Nathan Drake's final treasure hunt."},
+ {t:"The Witcher 3: Wild Hunt – Complete Edition", p:["PS4"], g:"RPG", d:"Geralt's monster-hunting masterpiece with both expansions."},
+ {t:"Cyberpunk 2077", p:["PS5","PS4"], g:"Unique", d:"Night City, fully redeemed — one of the biggest RPGs ever made."},
+ {t:"Fallout 4", p:["PS5","PS4"], g:"RPG", d:"Bethesda's post-apocalyptic Boston, show tie-in buzz included."},
+ {t:"The Elder Scrolls V: Skyrim Special Edition", p:["PS5","PS4"], g:"RPG", d:"The dragon-slaying classic that never leaves anyone's backlog."},
+ {t:"Final Fantasy VII Remake", p:["PS5","PS4"], g:"RPG", d:"Cloud and Avalanche reimagined in Midgar."},
+ {t:"Final Fantasy XVI", p:["PS5"], g:"Action", d:"Clive's dark, Eikon-battling action RPG — added June 2026."},
+ {t:"Persona 5 Royal", p:["PS5","PS4"], g:"RPG", d:"The Phantom Thieves' definitive edition. A 100-hour stylish JRPG."},
+ {t:"Kingdom Come: Deliverance II", p:["PS5"], g:"RPG", d:"The huge medieval Bohemia RPG — one of August 2026's biggest additions."},
+ {t:"Resident Evil Village", p:["PS5","PS4"], g:"Horror", d:"Ethan Winters, a cursed village, and Lady Dimitrescu."},
+ {t:"DOOM Eternal", p:["PS5","PS4"], g:"Shooter", d:"Rip and tear at 120fps — the fastest shooter in the catalog."},
+ {t:"Assassin's Creed Odyssey", p:["PS4"], g:"RPG", d:"Ancient Greece at its most enormous."},
+ {t:"Assassin's Creed Valhalla", p:["PS5","PS4"], g:"RPG", u:true, d:"Viking raids and settlement-building across Dark Ages England."},
+ {t:"Hogwarts Legacy", p:["PS5","PS4"], g:"Unique", d:"Your own term at Hogwarts, open-world style."},
+ {t:"Days Gone", p:["PS4"], g:"Horror", d:"Biker Deacon vs. hordes of Freakers in Oregon."},
+ {t:"Detroit: Become Human", p:["PS4"], g:"Adventure", d:"Three androids, a branching story where every choice lands."},
+ {t:"Until Dawn", p:["PS5"], g:"Horror", d:"The PS5 remake of the teen-slasher choice game."},
+ {t:"Shadow of the Colossus", p:["PS4"], g:"Adventure", d:"Sixteen giants, one sword, endless melancholy."},
+ {t:"Celeste", p:["PS4"], g:"Action", d:"The precision platformer about climbing a mountain — and yourself."}
+];
+
+var COOP_CAMPAIGN = [
+ {t:"Sackboy: A Big Adventure", p:["PS5","PS4"], pl:"Up to 4", d:"Platformer with co-op-only levels built for the couch."},
+ {t:"Overcooked! All You Can Eat", p:["PS5","PS4"], pl:"Up to 4", d:"Frantic kitchen chaos — friendships will be tested."},
+ {t:"PlateUp!", p:["PS5","PS4"], pl:"Up to 4", d:"Build and run a restaurant together, roguelike style."},
+ {t:"Rayman Legends", p:["PS4"], pl:"Up to 4", d:"Fast, gorgeous platformer — one of the best couch games ever."},
+ {t:"Untitled Goose Game", p:["PS4"], pl:"2 players", d:"Puzzle chaos as two horrible geese."},
+ {t:"Cat Quest II", p:["PS4"], pl:"2 players", d:"Light RPG — a cat and a dog on one adventure."},
+ {t:"Cat Quest III", p:["PS5","PS4"], pl:"2 players", d:"Pirate cats sequel, same-screen co-op."},
+ {t:"LEGO Horizon Adventures", p:["PS5"], pl:"2 players", d:"Aloy's world rebuilt in LEGO, shared-screen."},
+ {t:"LEGO CITY Undercover", p:["PS4"], pl:"2 players", d:"Open-city detective story in LEGO form."},
+ {t:"Biped", p:["PS5","PS4"], pl:"2 players", d:"Puzzles about two robots moving in step."},
+ {t:"PHOGS!", p:["PS4"], pl:"2 players", d:"Two dogs sharing one very long body."},
+ {t:"Children of Morta", p:["PS4"], pl:"2 players", d:"Dungeon crawling wrapped in a family story."},
+ {t:"Bang-On Balls: Chronicles", p:["PS5","PS4"], pl:"2 players", d:"Open-world ball-rolling mayhem, split screen."},
+ {t:"EARTH DEFENSE FORCE 5", p:["PS4"], pl:"2 players", d:"Giant bugs, split-screen shooting, glorious B-movie energy."},
+ {t:"Warhammer: Chaosbane", p:["PS5","PS4"], pl:"Up to 4", d:"Diablo-style action RPG for the whole couch."},
+ {t:"Vampire Survivors", p:["PS5","PS4"], pl:"Up to 4", d:"Short runs against absurd enemy crowds — dangerously addictive."},
+ {t:"As Dusk Falls", p:["PS5","PS4"], pl:"Up to 8", d:"A crime story you choose together, phones as controllers."},
+ {t:"Human: Fall Flat", p:["PS5","PS4"], pl:"Up to 4", d:"Wobbly physics puzzles that always end in laughter."},
+ {t:"Totally Reliable Delivery Service", p:["PS5","PS4"], pl:"Up to 4", d:"Ragdoll delivery mayhem."},
+ {t:"Embr", p:["PS4"], pl:"Up to 4", d:"Co-op firefighting for gig-economy heroes."},
+ {t:"LEGO Batman 3: Beyond Gotham", p:["PS4"], pl:"2 players", d:"Classic LEGO two-player co-op."},
+ {t:"LEGO DC Super-Villains", p:["PS4"], pl:"2 players", d:"Classic LEGO two-player co-op — play the bad guys."},
+ {t:"LEGO Jurassic World", p:["PS4"], pl:"2 players", d:"Four films' worth of LEGO dinosaurs."},
+ {t:"LEGO Marvel's Avengers", p:["PS4"], pl:"2 players", d:"Classic LEGO two-player co-op."},
+ {t:"LEGO NINJAGO Movie Video Game", p:["PS4"], pl:"2 players", d:"Classic LEGO two-player co-op."},
+ {t:"LEGO The Hobbit", p:["PS4"], pl:"2 players", d:"Classic LEGO two-player co-op through Middle-earth."},
+ {t:"LEGO Worlds", p:["PS4"], pl:"2 players", d:"Sandbox building together, brick by brick."},
+ {t:"Golf With Your Friends", p:["PS4"], pl:"Up to 12", d:"Mini-golf with friends on the couch."},
+ {t:"Tricky Towers", p:["PS4"], pl:"Up to 4", d:"Competitive physics tower stacking."},
+ {t:"UNO", p:["PS5","PS4"], pl:"Up to 4", d:"The card game, local multiplayer."},
+ {t:"MONOPOLY / New Monopoly", p:["PS5","PS4"], pl:"Up to 6", d:"Board game night, no pieces to lose."}
+];
+var COOP_VERSUS = [
+ {t:"Mortal Kombat 1", p:["PS5"], pl:"2 players", d:"One-on-one fights — the couch classic, rebooted."},
+ {t:"Granblue Fantasy Versus: Rising", p:["PS5","PS4"], pl:"2 players", d:"Anime fighting, easy to pick up."},
+ {t:"Power Rangers: Battle for the Grid", p:["PS4"], pl:"2 players", d:"Tag-team Ranger fighting."},
+ {t:"DEAD OR ALIVE 5 Last Round", p:["PS4"], pl:"2 players", d:"Fast, flashy one-on-one fighting."},
+ {t:"MELTY BLOOD: TYPE LUMINA", p:["PS4"], pl:"2 players", d:"Anime fighting with a cult following."},
+ {t:"Stick Fight: The Game", p:["PS4"], pl:"Up to 4", d:"Short, chaotic stick-figure brawls."},
+ {t:"Monster Jam Showdown", p:["PS5","PS4"], pl:"2 players", d:"Monster trucks, split screen."},
+ {t:"Rabbids: Party of Legends", p:["PS4"], pl:"Up to 4", d:"Mini-game party chaos."},
+ {t:"Worms W.M.D", p:["PS4"], pl:"Up to 6", d:"Turn-based worm warfare — pass the controller."},
+ {t:"ODDBALLERS", p:["PS4"], pl:"Up to 6", d:"Dodgeball party game."},
+ {t:"Wheel of Fortune", p:["PS4"], pl:"Up to 4", d:"The game show, on your couch."},
+ {t:"Werewolves Within", p:["PS4"], pl:"Up to 8", d:"Social deduction party game."},
+ {t:"Bluey: The Videogame", p:["PS5","PS4"], pl:"Up to 4", d:"Gentle co-op fun for small children."},
+ {t:"PAW Patrol Mighty Pups Save Adventure Bay", p:["PS5","PS4"], pl:"2 players", d:"For small children — easy two-player rescues."}
+];
+var COOP_ONLINE = [
+ {t:"HELLDIVERS 2", p:["PS5"], pl:"Squad of 4", d:"The co-op shooter phenomenon — democracy, delivered by drop pod."},
+ {t:"Warhammer 40,000: Space Marine 2", p:["PS5"], pl:"Squad of 3", d:"Three Space Marines against Tyranid swarms."},
+ {t:"Returnal", p:["PS5"], pl:"2 players", d:"Survive Atropos together in the Ascension co-op mode."},
+ {t:"Ghost of Tsushima Director's Cut", p:["PS5","PS4"], pl:"Squad of 4", d:"Legends mode — story and survival missions in co-op."},
+ {t:"Far Cry 5", p:["PS4"], pl:"2 players", d:"Liberate Hope County with a friend."},
+ {t:"Far Cry 6", p:["PS5","PS4"], pl:"2 players", d:"Guerrilla revolution, two-player style."},
+ {t:"Wolfenstein: Youngblood", p:["PS4"], pl:"2 players", d:"The Blazkowicz twins hunt Nazis in Paris."},
+ {t:"Dying Light 2 Stay Human", p:["PS5","PS4"], pl:"Squad of 4", d:"Parkour and zombies after dark."},
+ {t:"World War Z", p:["PS4"], pl:"Squad of 4", d:"Movie-scale zombie hordes, four guns."},
+ {t:"Warhammer: Vermintide 2", p:["PS4"], pl:"Squad of 4", d:"Left 4 Dead, but rats and swords."},
+ {t:"Abiotic Factor", p:["PS5"], pl:"Squad of 6", d:"Survival crafting inside a cursed research facility."},
+ {t:"The Lord of the Rings: Return to Moria", p:["PS5"], pl:"Squad of 4", d:"Dwarven survival and mining, together."},
+ {t:"Mycopunk", p:["PS5"], pl:"Squad of 4", d:"New October 2026 co-op shooter addition."}
+];
+
+var NEW_MONTHS = [
+ {m:"November 2026", note:"This month's additions", games:[
+   {t:"Death Stranding 2: On the Beach", p:["PS5"], g:"Action", a:"17 Nov", feat:true, d:"The month's headliner — OpenCritic 90, PS Store user score 4.86/5."},
+   {t:"Hell Let Loose", p:["PS5"], g:"Shooter", a:"11 Nov", d:"Huge 50v50 WWII battles."},
+   {t:"Atomfall", p:["PS5","PS4"], g:"Action", a:"17 Nov", d:"Survival-action in a quarantined, very British apocalypse."},
+   {t:"Dragon Quest III HD-2D Remake", p:["PS5"], g:"RPG", a:"17 Nov", d:"The JRPG classic, rebuilt in HD-2D."},
+   {t:"Like a Dragon: Pirate Yakuza in Hawaii", p:["PS5","PS4"], g:"RPG", a:"24 Nov", d:"Goro Majima, pirate captain. Yes, really."},
+   {t:"Trepang2", p:["PS5"], g:"Shooter", a:"24 Nov", d:"Slow-mo supernatural FPS chaos."},
+   {t:"MotoGP 26", p:["PS5"], g:"Racing", a:"24 Nov", d:"This year's official MotoGP game."},
+   {t:"Cricket 26 – The Official Game of the Ashes", p:["PS5","PS4"], g:"Sports", a:"24 Nov", d:"The Ashes, on your console."}
+ ]},
+ {m:"October 2026", note:"", games:[
+   {t:"Mafia: The Old Country", p:["PS5"], g:"Action", d:"A Sicilian mob origin story — one of 2026's big additions."},
+   {t:"Horizon Forbidden West", p:["PS5","PS4"], g:"Action", d:"Aloy's sequel joined the catalog."},
+   {t:"Mycopunk", p:["PS5"], g:"Shooter", d:"Co-op shooter with a fungal twist."},
+   {t:"Tales of Arise – Beyond the Dawn Edition", p:["PS5","PS4"], g:"RPG", d:"The Tales RPG with its expansion included."},
+   {t:"The Midnight Walk", p:["PS5"], g:"Horror", d:"Handcrafted clay horror adventure."},
+   {t:"Poppy Playtime: Chapter 2", p:["PS5"], g:"Horror", d:"More haunted-toy-factory scares."},
+   {t:"Monster Energy Supercross 25", p:["PS5"], g:"Sports", d:"Official supercross racing."}
+ ]},
+ {m:"September 2026", note:"", games:[
+   {t:"WWE 2K26", p:["PS5"], g:"Sports", d:"This year's wrestling giant."},
+   {t:"Sniper Elite Resistance", p:["PS5","PS4"], g:"Shooter", d:"Stealth sniping in occupied France."},
+   {t:"Slitterhead", p:["PS5","PS4"], g:"Action", d:"Body-hopping horror-action from Silent Hill's creator."},
+   {t:"Ninja Gaiden: Ragebound", p:["PS5","PS4"], g:"Action", d:"A retro-styled Ninja Gaiden revival."},
+   {t:"RuneScape: Dragonwilds", p:["PS5"], g:"Adventure", d:"Survival adventure in the RuneScape world."},
+   {t:"Ball x Pit", p:["PS5"], g:"Action", d:"Ball-fusing roguelite arcade action."},
+   {t:"Date Everything!", p:["PS5"], g:"Unique", d:"Date your furniture. All of it."},
+   {t:"Dungeons of Hinterberg", p:["PS5","PS4"], g:"Adventure", d:"Dungeon crawling on an Austrian alpine holiday."}
+ ]},
+ {m:"August 2026", note:"A huge month", games:[
+   {t:"Helldivers 2", p:["PS5"], g:"Action", feat:true, d:"The co-op phenomenon finally landed in Extra — still heavily played."},
+   {t:"Kingdom Come: Deliverance II", p:["PS5"], g:"RPG", d:"The medieval epic — August's other giant."},
+   {t:"Dying Light 2 Stay Human", p:["PS5","PS4"], g:"Unique", d:"Parkour, choices, and a city after dark."},
+   {t:"Metro Exodus", p:["PS5","PS4"], g:"Shooter", d:"A train journey across ruined Russia."},
+   {t:"Vampire Survivors", p:["PS5","PS4"], g:"Action", d:"The roguelite that eats your evenings."},
+   {t:"Hell Is Us", p:["PS5"], g:"Action", d:"Dark exploration action with no map markers."},
+   {t:"Two Point Museum", p:["PS5"], g:"Unique", d:"Run a museum of cursed exhibits."},
+   {t:"Umamusume: Pretty Derby – Party Dash", p:["PS4"], g:"Action", d:"Anime horse-girl party racing."}
+ ]},
+ {m:"July 2026", note:"Selected highlights", games:[
+   {t:"Rise of the Ronin", p:["PS5"], g:"Action", d:"Team Ninja's open-world samurai epic."},
+   {t:"Avatar: Frontiers of Pandora", p:["PS5"], g:"Unique", d:"Explore Pandora in first person."},
+   {t:"Dying Light", p:["PS4"], g:"Horror", d:"The original parkour-zombie hit."},
+   {t:"Citizen Sleeper 2: Starward Vector", p:["PS5"], g:"RPG", d:"Dice-driven sci-fi storytelling."},
+   {t:"Firefighting Simulator: Ignite", p:["PS5"], g:"Unique", d:"Exactly what the title promises."},
+   {t:"Mighty Morphin Power Rangers: Rita's Rewind", p:["PS4"], g:"Action", d:"Retro brawler nostalgia."},
+   {t:"Snow Bros. Wonderland", p:["PS5","PS4"], g:"Action", d:"Snowball arcade platforming."}
+ ]},
+ {m:"June 2026", note:"Selected highlights", games:[
+   {t:"Final Fantasy XVI", p:["PS5"], g:"Action", feat:true, d:"Clive's Eikon spectacle joined Extra."},
+   {t:"Kingdom Come: Deliverance", p:["PS5","PS4"], g:"RPG", d:"The first medieval chapter, ahead of its sequel's arrival."},
+   {t:"Sonic X Shadow Generations", p:["PS5","PS4"], g:"Action", d:"Two hedgehogs, two campaigns."},
+   {t:"Life is Strange: Double Exposure", p:["PS5"], g:"Adventure", d:"Max Caulfield returns, timelines split."},
+   {t:"Farming Simulator 25", p:["PS5"], g:"Unique", d:"The farming phenomenon, 2025 edition."},
+   {t:"Blades of Fire", p:["PS5"], g:"Adventure", d:"Forge your own weapons, fight a cursed queen."}
+ ]}
+];
+
+var HOT = [
+ {t:"Death Stranding 2: On the Beach", p:["PS5"], g:"Action", d:"The highest-rated November addition (OpenCritic 90 · PS Store 4.86/5) and the month's headliner."},
+ {t:"Helldivers 2", p:["PS5"], g:"Action", d:"August's biggest addition — still heavily played months later."},
+ {t:"Kingdom Come: Deliverance II", p:["PS5"], g:"RPG", d:"August's other giant, still drawing crowds."},
+ {t:"Mafia: The Old Country", p:["PS5"], g:"Action", d:"A big October 2026 addition with serious buzz."},
+ {t:"Final Fantasy XVI", p:["PS5"], g:"Action", d:"The June 2026 blockbuster addition."}
+];
+var RATED = [
+ {t:"Death Stranding Director's Cut", note:"PS5 version of Death Stranding"},
+ {t:"Ratchet & Clank: Rift Apart", note:""},
+ {t:"The Elder Scrolls V: Skyrim Special Edition", note:""},
+ {t:"Horizon Zero Dawn Remastered", note:"PS5 version of Horizon Zero Dawn: Complete Edition"},
+ {t:"Uncharted: Legacy of Thieves Collection", note:"⚠️ UK listing — the US list carries Uncharted 4 separately; check your store", warn:true},
+ {t:"God of War Ragnarök", note:""},
+ {t:"Vampire Survivors", note:""},
+ {t:"Death Stranding 2: On the Beach", note:""},
+ {t:"Persona 5 Royal", note:""},
+ {t:"The Last of Us Part I", note:""}
+];
+var TRACKED = [
+ {t:"Marvel's Spider-Man 2", v:139500},
+ {t:"Resident Evil Village", v:72500},
+ {t:"The Witcher 3: Wild Hunt – Complete Edition", v:45000},
+ {t:"Warhammer 40,000: Space Marine 2", v:42700},
+ {t:"Star Wars Outlaws", v:31000},
+ {t:"Rise of the Ronin", v:26000},
+ {t:"Persona 5 Royal", v:24600},
+ {t:"Like a Dragon: Infinite Wealth", v:19000},
+ {t:"Avatar: Frontiers of Pandora", v:19000},
+ {t:"Kingdom Come: Deliverance II", v:18500}
+];
+var ACCLAIMED = ["Bloodborne","Uncharted 4: A Thief's End","Horizon Zero Dawn","God of War (2018)","Marvel's Spider-Man","Death Stranding","The Last of Us Part II","Ghost of Tsushima","Ratchet & Clank: Rift Apart","God of War Ragnarök","Horizon Forbidden West","Marvel's Spider-Man 2","Fallout 4","DOOM (2016)","Persona 5 Royal","Assassin's Creed Odyssey","Celeste","DOOM Eternal","Final Fantasy VII Remake","Resident Evil Village","Kingdom Come: Deliverance II"];
+
+/* Verified detail stats: mc = Metacritic critic score (via PSprices' Metacritic collection, Nov 2026);
+   tr = players tracked on TrueTrophies (report, 2026) — the closest public proxy for downloads;
+   psr = PS Store user rating; oc = OpenCritic score. Only games with a verified value get one. */
+var META = {
+ "god of war ragnarök":{mc:94},
+ "marvel's spider-man 2":{mc:90, tr:139500},
+ "the last of us part i":{mc:89},
+ "the last of us part ii":{mc:93},
+ "ghost of tsushima director's cut":{mc:87},
+ "death stranding 2: on the beach":{psr:"4.86 / 5", oc:90},
+ "god of war (2018)":{mc:94},
+ "marvel's spider-man remastered":{mc:87},
+ "marvel's spider-man: miles morales":{mc:85},
+ "horizon forbidden west":{mc:88},
+ "horizon zero dawn: complete edition":{mc:89},
+ "demon's souls":{mc:92},
+ "returnal":{mc:86},
+ "uncharted 4: a thief's end":{mc:93},
+ "the witcher 3: wild hunt – complete edition":{mc:94, tr:45000},
+ "persona 5 royal":{mc:91, tr:24600},
+ "kingdom come: deliverance ii":{tr:18500},
+ "resident evil village":{tr:72500},
+ "shadow of the colossus":{mc:91}
+};
+LEGENDS.forEach(function(g){ var m = META[g.t.toLowerCase()]; if (m) Object.assign(g, m); });
+
+var LEAVING = [
+ {t:"Granblue Fantasy: Relink", p:["PS5","PS4"], g:"RPG", leave:"15 Dec 2026", feat:true, d:"Cygames' co-op action RPG — the biggest loss of the December rotation, in the catalog for about a year. Finish it before the 15th."},
+ {t:"Somerville", p:["PS5","PS4"], g:"Adventure", leave:"15 Dec 2026", d:"A short, wordless sci-fi adventure about a family during an alien invasion, from Jumpship — very finishable before the deadline."},
+ {t:"Fade to Silence", p:["PS4"], g:"Adventure", leave:"15 Dec 2026", d:"Winter survival in a frozen apocalypse, from Black Forest Games — a slower sink of time, so start early if it appeals."}
+];
+
+var MONTHLY_DEC = [
+ {t:"Tony Hawk's Pro Skater 3+4", p:["PS5","PS4"], g:"Sports", feat:true, d:"The Cross-Gen remake of the two classic skateboarding games, rebuilt with new parks, new skaters and updated gameplay."},
+ {t:"Dragon Ball Xenoverse 2", p:["PS5","PS4"], g:"RPG", d:"Create your own character and fight your way through the Dragon Ball universe in this long-running action RPG."},
+ {t:"Amnesia: The Bunker", p:["PS4"], g:"Horror", d:"First-person survival horror from the makers of SOMA: a French soldier trapped in a WWI bunker, hunted by something in the dark. Playable on PS5 via backward compatibility."}
+];
+
+var MONTHLY = [
+ {t:"Dead Island 2", p:["PS5","PS4"], g:"Action", feat:true, d:"Zombie-slaying in a quarantined Los Angeles. Fun fact: it was in the Extra catalog until August 2026, left, and now returns as a monthly game."},
+ {t:"Tomb Raider IV–VI Remastered", p:["PS5","PS4"], g:"Adventure", d:"The remastered trilogy — The Last Revelation, Chronicles, and The Angel of Darkness."},
+ {t:"Monster Train 2", p:["PS5"], g:"Strategy", d:"The roguelike deck-builder sequel: defend the train, climb the tiers."}
+];
+
+/* ==================== RENDERING ==================== */
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function badges(g){
+  var h = g.p.map(function(x){ return '<span class="badge '+(x==="PS5"?"b-ps5":"b-ps4")+'">'+x+'</span>'; }).join("");
+  h += '<span class="badge b-genre">'+esc(g.g)+'</span>';
+  if (g.u) h += '<span class="badge b-violet">Ubisoft+ Classics</span>';
+  if (g.nw) h += '<span class="badge b-new">NEW · Nov 2026</span>';
+  return h;
+}
+function fmtTr(v){ return v >= 1000 ? "~" + (v/1000).toFixed(1).replace(/\.0$/,"") + "k" : "" + v; }
+function card(g, opts){
+  opts = opts || {};
+  var extra = "";
+  if (g.pl) extra = '<span class="badge b-pink">'+esc(g.pl)+'</span>';
+  if (g.a) extra += '<span class="badge b-new">Added '+esc(g.a)+'</span>';
+  if (g.leave) extra += '<span class="badge b-red">Leaves '+esc(g.leave)+'</span>';
+  if (g.mc) extra += '<span class="badge b-gold">★ '+g.mc+' Metacritic</span>';
+  if (g.psr) extra += '<span class="badge b-gold">★ '+esc(g.psr)+' PS Store</span>';
+  if (g.tr) extra += '<span class="badge b-violet">👥 '+fmtTr(g.tr)+' tracked</span>';
+  return '<article class="card'+(g.feat?' feat':'')+'" data-title="'+esc(g.t.toLowerCase())+'" data-platforms="'+g.p.join(" ")+'" tabindex="0" role="button" aria-label="View details for '+esc(g.t)+'">'
+    + '<div class="card-top '+grad(g.g)+'" data-glyph="'+(GLYPH[g.g]||"○")+'"><span class="ct-genre">'+esc(g.g)+'</span><span class="mono" aria-hidden="true">'+mono(g.t)+'</span></div>'
+    + '<div class="card-body"><h4>'+esc(g.t)+'</h4>' + (g.d ? '<p class="desc">'+esc(g.d)+'</p>' : '')
+    + '<div class="meta">'+badges(g)+extra+'</div><span class="det-link">View details →</span></div></article>';
+}
+
+var legendsSort = "featured";
+function renderLegends(){
+  var arr = LEGENDS.slice();
+  if (legendsSort === "mc") arr.sort(function(a,b){ return (b.mc || -1) - (a.mc || -1) || a.t.localeCompare(b.t); });
+  if (legendsSort === "tr") arr.sort(function(a,b){ return (b.tr || -1) - (a.tr || -1) || a.t.localeCompare(b.t); });
+  if (legendsSort === "name") arr.sort(function(a,b){ return a.t.localeCompare(b.t); });
+  document.getElementById("grid-legends").innerHTML = arr.map(function(g){ return card(g); }).join("");
+}
+renderLegends();
+document.getElementById("grid-leaving").innerHTML = LEAVING.map(function(g){ return card(g); }).join("");
+document.getElementById("grid-monthly-dec").innerHTML = MONTHLY_DEC.map(function(g){ return card(g); }).join("");
+document.getElementById("grid-monthly").innerHTML = MONTHLY.map(function(g){ return card(g); }).join("");
+
+/* leaving countdown */
+(function(){
+  var el = document.getElementById("leave-count"); if (!el) return;
+  var days = Math.ceil((new Date(2026, 11, 15) - new Date()) / 86400000);
+  el.textContent = days > 1 ? days + " days left" : days === 1 ? "1 day left" : days === 0 ? "Leaves today" : "Already left";
+})();
+
+/* ==================== GAME DETAILS MODAL ==================== */
+var REG = {};
+function regGame(g){
+  if (!g || !g.t) return;
+  var k = g.t.toLowerCase(), r = REG[k];
+  if (!r){ r = REG[k] = {t:g.t, p:g.p}; }
+  ["g","d","pl","a","leave","mc","tr","psr","oc"].forEach(function(f){ if (g[f] !== undefined && r[f] === undefined) r[f] = g[f]; });
+  if (g.d && (!r.d || g.d.length > r.d.length)) r.d = g.d;
+}
+LEGENDS.forEach(regGame); LEAVING.forEach(regGame); MONTHLY.forEach(regGame); MONTHLY_DEC.forEach(regGame); HOT.forEach(regGame);
+NEW_MONTHS.forEach(function(mb){ mb.games.forEach(regGame); });
+COOP_CAMPAIGN.forEach(regGame); COOP_VERSUS.forEach(regGame); COOP_ONLINE.forEach(regGame);
+
+var modal = document.getElementById("modal");
+function statTile(v, label){ return '<div class="stat-tile"><b>'+v+'</b><span>'+label+'</span></div>'; }
+function openDetails(key){
+  var r = REG[key]; if (!r) return;
+  var genre = r.g || "Game";
+  document.getElementById("modal-top").className = "modal-top " + grad(genre);
+  document.getElementById("modal-top").setAttribute("data-glyph", GLYPH[genre] || "○");
+  document.getElementById("modal-top").innerHTML = '<span class="ct-genre">'+esc(genre)+'</span><span class="mono" aria-hidden="true">'+mono(r.t)+'</span>';
+  var tiles = "";
+  tiles += statTile(esc(r.p.join(" · ")), "Platform");
+  tiles += statTile(esc(genre), "Genre");
+  if (r.pl) tiles += statTile(esc(r.pl), "Players");
+  if (r.mc) tiles += statTile("★ " + r.mc + " / 100", "Metacritic score");
+  if (r.oc) tiles += statTile(r.oc + " / 100", "OpenCritic score");
+  if (r.psr) tiles += statTile("★ " + esc(r.psr), "PS Store user rating");
+  if (r.tr) tiles += statTile(fmtTr(r.tr), "Players tracked · TrueTrophies");
+  if (r.a) tiles += statTile(esc(r.a) + " 2026", "Added to Extra");
+  if (r.leave) tiles += statTile(esc(r.leave), "⚠ Leaves Extra");
+  document.getElementById("modal-body").innerHTML =
+    '<h3 id="modal-title">'+esc(r.t)+'</h3>' + (r.d ? '<p class="mdesc">'+esc(r.d)+'</p>' : '')
+    + '<div class="stat-grid">'+tiles+'</div>'
+    + '<p class="modal-note">Sony doesn\'t publish per-game download counts for the catalog, so popularity is shown as players tracked on TrueTrophies where available. Ratings and tracked-player figures are from the November 2026 research snapshot — check the game\'s PS Store page for the live numbers.</p>';
+  modal.hidden = false;
+  document.getElementById("modal-close").focus();
+}
+function closeDetails(){ modal.hidden = true; }
+document.addEventListener("click", function(e){
+  var c = e.target.closest ? e.target.closest(".card") : null;
+  if (c && c.dataset.title) openDetails(c.dataset.title);
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && !modal.hidden) closeDetails();
+  if ((e.key === "Enter" || e.key === " ") && document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("card")){
+    e.preventDefault(); openDetails(document.activeElement.dataset.title);
+  }
+});
+document.getElementById("modal-close").addEventListener("click", closeDetails);
+modal.addEventListener("click", function(e){ if (e.target === modal) closeDetails(); });
+document.getElementById("grid-hot").innerHTML = HOT.map(function(g){ return card(g); }).join("");
+
+var timeline = document.getElementById("new-timeline");
+timeline.innerHTML = NEW_MONTHS.map(function(mb, i){
+  return '<div class="month-block" data-month="'+i+'"><div class="month-head"><span class="m-dot"></span><h4>'+mb.m+'</h4>'+(mb.note?'<span>'+mb.note+'</span>':'')+'</div>'
+    + '<div class="grid">'+mb.games.map(function(g){ return card(g); }).join("")+'</div></div>';
+}).join("");
+
+document.getElementById("rank-rated").innerHTML = RATED.map(function(r, i){
+  return '<li><span class="rk">'+(i+1)+'</span><span class="rt"'+(r.warn?' style="color:var(--orange)"':'')+'>'+esc(r.t)+'</span>'+(r.note?'<span class="rp">'+esc(r.note)+'</span>':'')+'</li>';
+}).join("");
+
+var maxTracked = TRACKED[0].v;
+document.getElementById("chart-tracked").innerHTML = TRACKED.map(function(r){
+  var pct = Math.max(4, Math.round(r.v / maxTracked * 100));
+  var label = r.v >= 1000 ? "~" + (r.v/1000).toFixed(1).replace(/\.0$/,"") + "k" : r.v;
+  return '<div class="bar-row"><span class="bt">'+esc(r.t)+'</span><span class="bv">'+label+'</span><div class="bar-track" role="img" aria-label="'+esc(r.t)+': about '+r.v.toLocaleString("en-US")+' tracked players"><div class="bar-fill" style="width:'+pct+'%"></div></div></div>';
+}).join("") + '<p class="sub" style="margin-top:10px">Witcher 3 combines EU + US listings; Persona 5 Royal is the PS4 listing.</p>';
+
+document.getElementById("acclaimed").innerHTML = ACCLAIMED.map(function(t){ return "<span>"+esc(t)+"</span>"; }).join("");
+
+/* co-op rendering */
+var coopMode = "campaign";
+function coopData(){ return coopMode === "campaign" ? COOP_CAMPAIGN : coopMode === "versus" ? COOP_VERSUS : COOP_ONLINE; }
+function renderCoop(){
+  var data = coopData();
+  var modeLabel = coopMode === "versus" ? "Versus" : coopMode === "online" ? "Online Co-op" : "Co-op";
+  document.getElementById("grid-coop").innerHTML = data.map(function(g){ return card(Object.assign({g: modeLabel}, g)); }).join("");
+  document.getElementById("coop-online-note").style.display = coopMode === "online" ? "flex" : "none";
+  applyFilters();
+}
+
+/* ==================== NAV / FILTERS / SEARCH ==================== */
+var currentPage = "legends";
+var platformFilter = "all";
+var searchInput = document.getElementById("search");
+
+function setPage(page){
+  currentPage = page;
+  document.querySelectorAll(".pagenav button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.page === page ? "true" : "false"); });
+  document.querySelectorAll(".page").forEach(function(s){ s.classList.toggle("active", s.id === "page-" + page); });
+  searchInput.placeholder = page === "trending" ? "Search lives on the game pages" : "Search games…";
+  searchInput.disabled = (page === "trending" || page === "monthly");
+  applyFilters();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll(".pagenav button").forEach(function(b){
+  b.addEventListener("click", function(){ setPage(b.dataset.page); location.hash = b.dataset.page; });
+});
+
+document.querySelectorAll("[data-pf]").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    platformFilter = chip.dataset.pf;
+    document.querySelectorAll("[data-pf]").forEach(function(c){ c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+    applyFilters();
+  });
+});
+document.getElementById("sort-legends").addEventListener("change", function(){
+  legendsSort = this.value;
+  renderLegends();
+  applyFilters();
+});
+document.querySelectorAll("[data-coop]").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    coopMode = chip.dataset.coop;
+    document.querySelectorAll("[data-coop]").forEach(function(c){ c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+    renderCoop();
+  });
+});
+searchInput.addEventListener("input", applyFilters);
+
+function applyFilters(){
+  var q = searchInput.value.trim().toLowerCase();
+  function filterGrid(gridId, noteId, emptyId, label){
+    var grid = document.getElementById(gridId); if (!grid) return;
+    var cards = grid.querySelectorAll(".card"); var shown = 0;
+    cards.forEach(function(c){
+      var ok = (!q || c.dataset.title.indexOf(q) !== -1) && (platformFilter === "all" || c.dataset.platforms.indexOf(platformFilter) !== -1);
+      c.style.display = ok ? "" : "none"; if (ok) shown++;
+    });
+    var note = document.getElementById(noteId);
+    if (note) note.textContent = "Showing " + shown + " of " + cards.length + " " + label + (q ? ' matching "'+searchInput.value.trim()+'"' : "") + (platformFilter !== "all" ? " on " + platformFilter : "") + ".";
+    var empty = document.getElementById(emptyId);
+    if (empty) empty.classList.toggle("show", shown === 0);
+    return shown;
+  }
+  if (currentPage === "legends") filterGrid("grid-legends", "note-legends", "empty-legends", "legends");
+  if (currentPage === "leaving") filterGrid("grid-leaving", "note-leaving", "empty-leaving", "games leaving soon");
+  if (currentPage === "coop") filterGrid("grid-coop", "note-coop", "empty-coop", "co-op games in this mode");
+  if (currentPage === "new"){
+    var total = 0, shownTotal = 0;
+    document.querySelectorAll("#new-timeline .month-block").forEach(function(block){
+      var cards = block.querySelectorAll(".card"); var shown = 0;
+      cards.forEach(function(c){
+        var ok = !q || c.dataset.title.indexOf(q) !== -1;
+        c.style.display = ok ? "" : "none"; if (ok) shown++;
+      });
+      block.style.display = shown === 0 ? "none" : "";
+      total += cards.length; shownTotal += shown;
+    });
+    document.getElementById("note-new").textContent = "Showing " + shownTotal + " of " + total + " recent additions" + (q ? ' matching "'+searchInput.value.trim()+'"' : "") + ".";
+    document.getElementById("empty-new").classList.toggle("show", shownTotal === 0);
+  }
+}
+
+renderCoop();
+var startHash = (location.hash || "").replace("#","");
+if (["legends","coop","new","trending","leaving","monthly"].indexOf(startHash) !== -1) setPage(startHash); else applyFilters();
+</script>
+</body>
+</html>
